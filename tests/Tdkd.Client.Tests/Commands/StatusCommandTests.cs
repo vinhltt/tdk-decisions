@@ -66,6 +66,8 @@ public sealed class StatusCommandTests : IDisposable
             protection: L1, the broker runs as your own user
               warning: this user is in the group lxd, which gives root access without a password. Root can read the memory of the broker, so L2 is not effective on this machine
               warning: this user can use sudo through the group sudo, so L2 is effective only while sudo asks for a password{ofSystem}
+            config file: {TdkdPaths.For(_client.User).ConfigFile}
+            settings: 1 warning; run 'tdkd doctor'
             selected profile: sample-dev, from {projectFile}
             unlocked profiles:
               sample-dev

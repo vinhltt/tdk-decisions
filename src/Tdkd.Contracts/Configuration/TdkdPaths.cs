@@ -8,26 +8,49 @@ namespace Tdkd.Contracts.Configuration;
 public sealed record TdkdPaths(string ConfigFile, string DataDirectory, string StateDirectory, string RuntimeDirectory)
 {
     private const string AppName = "tdkd";
+    private const string LocalAppData = "LOCALAPPDATA";
+    private const string XdgConfig = "XDG_CONFIG_HOME";
+    private const string XdgData = "XDG_DATA_HOME";
+    private const string XdgState = "XDG_STATE_HOME";
+    private const string XdgRuntime = "XDG_RUNTIME_DIR";
 
     public static TdkdPaths For(UserEnvironment user) => user.Os switch
     {
         OsFamily.Windows => InOneFolder(
-            $@"{AbsoluteOrDefault(user, "LOCALAPPDATA", $@"{user.Home}\AppData\Local")}\{AppName}", '\\'),
+            $@"{AbsoluteOrDefault(user, LocalAppData, $@"{user.Home}\AppData\Local")}\{AppName}", '\\'),
         OsFamily.MacOS => InOneFolder($"{user.Home}/Library/Application Support/{AppName}", '/'),
         _ => ForXdg(user),
     };
+
+    /// <summary>The variable that puts <see cref="ConfigFile"/> somewhere else than usual, or null.</summary>
+    public static string? VariableOfConfigFile(UserEnvironment user) =>
+        For(user).ConfigFile == For(user with { Variable = _ => null }).ConfigFile
+            ? null
+            : user.Os == OsFamily.Windows ? LocalAppData : XdgConfig;
+
+    /// <summary>The variables for these locations that are set and have no effect, because their path is not absolute.</summary>
+    public static IReadOnlyList<string> IgnoredVariables(UserEnvironment user)
+    {
+        string[] names = user.Os switch
+        {
+            OsFamily.Windows => [LocalAppData],
+            OsFamily.MacOS => [],
+            _ => [XdgConfig, XdgData, XdgState, XdgRuntime],
+        };
+        return [.. names.Where(name => user.Variable(name) is { Length: > 0 } && AbsoluteOrDefault(user, name, null) is null)];
+    }
 
     private static TdkdPaths InOneFolder(string root, char separator) =>
         new($"{root}{separator}config.json", root, $"{root}{separator}state", $"{root}{separator}run");
 
     private static TdkdPaths ForXdg(UserEnvironment user)
     {
-        var config = AbsoluteOrDefault(user, "XDG_CONFIG_HOME", $"{user.Home}/.config");
-        var data = AbsoluteOrDefault(user, "XDG_DATA_HOME", $"{user.Home}/.local/share");
-        var state = AbsoluteOrDefault(user, "XDG_STATE_HOME", $"{user.Home}/.local/state");
+        var config = AbsoluteOrDefault(user, XdgConfig, $"{user.Home}/.config");
+        var data = AbsoluteOrDefault(user, XdgData, $"{user.Home}/.local/share");
+        var state = AbsoluteOrDefault(user, XdgState, $"{user.Home}/.local/state");
 
         // Without the folder of a login session, a folder only this user can write beats a predictable name in /tmp.
-        var runtime = AbsoluteOrDefault(user, "XDG_RUNTIME_DIR", user.SessionDirectory) is { } session
+        var runtime = AbsoluteOrDefault(user, XdgRuntime, user.SessionDirectory) is { } session
             ? $"{session}/{AppName}"
             : $"{state}/{AppName}/run";
 

@@ -3,6 +3,7 @@ using System.Globalization;
 using Tdkd.Client.Fallback;
 using Tdkd.Client.Profiles;
 using Tdkd.Client.Protection;
+using Tdkd.Client.Settings;
 using Tdkd.Client.Transport;
 using Tdkd.Contracts;
 using Tdkd.Contracts.Configuration;
@@ -44,6 +45,7 @@ internal static class StatusCommand
 
         WriteBroker(output, broker, brokerFailure);
         WriteProtection(output, context, broker?.Address.Level);
+        WriteSettings(output, SettingsDiagnosis.Run(context, profileOption, broker));
 
         ClientSession? session = null;
         ClientException? settingsFailure = null;
@@ -73,7 +75,8 @@ internal static class StatusCommand
             : ExitCodes.Success;
     }
 
-    private static async Task<(ConnectedBroker? Broker, ClientException? Failure)> FindBrokerAsync(
+    /// <summary>Asks the broker for its state, and returns why it cannot be asked instead of failing.</summary>
+    public static async Task<(ConnectedBroker? Broker, ClientException? Failure)> FindBrokerAsync(
         ClientContext context, CancellationToken cancellationToken)
     {
         using var client = new BrokerClient(context);
@@ -113,6 +116,22 @@ internal static class StatusCommand
         foreach (var warning in ProtectionReport.Warnings(level, context.User.Os, facts))
         {
             output.WriteLine($"  warning: {warning}");
+        }
+    }
+
+    /// <summary>Only what is known to be wrong is counted. A name that the broker did not report is usually a locked profile.</summary>
+    private static void WriteSettings(TextWriter output, SettingsDiagnosis diagnosis)
+    {
+        output.WriteLine($"config file: {SafeText.OneLine(diagnosis.ConfigFile)}"
+            + (diagnosis.Config.Exists ? "" : "; not there, so the defaults count"));
+        var counts = new[]
+        {
+            (Count: diagnosis.Count(ProblemLevel.Error), Noun: "error"),
+            (Count: diagnosis.Count(ProblemLevel.Warning), Noun: "warning"),
+        }.Where(item => item.Count > 0).Select(item => DoctorText.Count(item.Count, item.Noun)).ToList();
+        if (counts.Count > 0)
+        {
+            output.WriteLine($"settings: {string.Join(", ", counts)}; run 'tdkd doctor'");
         }
     }
 

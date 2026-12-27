@@ -13,6 +13,9 @@ internal static class DirectoryPaths
     /// <param name="path">An absolute path.</param>
     public static string Resolve(string path) => Resolve(path, MaxLinks);
 
+    /// <summary>Tells whether two resolved paths are the same directory, as <see cref="Contains"/> does.</summary>
+    public static StringComparer ComparerFor(OsFamily os) => os == OsFamily.Linux ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
     /// <summary>True when <paramref name="directory"/> is <paramref name="parent"/> or lies below it.</summary>
     public static bool Contains(string parent, string directory, OsFamily os)
     {

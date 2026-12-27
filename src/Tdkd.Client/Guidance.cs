@@ -10,6 +10,9 @@ internal static class Guidance
 {
     public const string Unlock = "Ask the user to run 'tdkd-broker unlock' in their own terminal";
 
+    /// <summary>For a settings file with a mistake.</summary>
+    public const string RunDoctor = "Run 'tdkd doctor' and tell the user";
+
     public static string RestartService(OsFamily os) =>
         $"Ask the user to run '{ServicePaths.RestartCommandFor(os)}' in {AdministratorTerminal(os)}, which starts the service "
         + "again, or 'tdkd-broker unlock' for a broker of their own";

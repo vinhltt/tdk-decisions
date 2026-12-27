@@ -18,6 +18,7 @@ internal static class ClientCommandLine
         new("Ask decision models for typed judgments. The broker holds the keys; this program never sees them.")
         {
             StatusCommand.Create(context),
+            DoctorCommand.Create(context),
             ModelsCommand.Create(context),
             DecideCommand.Create(context),
             DecideBatchCommand.Create(context),

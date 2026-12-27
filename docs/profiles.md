@@ -35,7 +35,7 @@ The first of these that names a profile wins:
 4. `.agents/.tdkd.json` in the current folder or, inside a Git repository, in a folder above it up to the top of the repository. On Linux and macOS, the file and its folder `.agents` count only when they belong to you or to root, so nobody else can choose a profile for you in a shared folder such as `/tmp`;
 5. the default profile.
 
-`tdkd status` shows the selected profile and which of these chose it. If that profile is not unlocked, `tdkd` stops with exit code 21. It never uses another profile instead, so a question cannot end up with the wrong account.
+`tdkd status` shows the selected profile and which of these chose it, and where your `config.json` is. If that profile is not unlocked, `tdkd` stops with exit code 21. It never uses another profile instead, so a question cannot end up with the wrong account.
 
 ## Change a default
 
@@ -92,7 +92,7 @@ Removing the profile with `profile rm` removes its list too, and its [limits for
 
 ## Undo a binding
 
-There is no command for this. Open `config.json` (on Linux `~/.config/tdkd/config.json`) in an editor and delete the entry of the folder from `projects`:
+There is no command for this. `tdkd doctor` prints where your `config.json` is, and names each entry whose folder is not there any more. Open the file in an editor and delete the entry of the folder from `projects`:
 
 ```json
 {
@@ -105,6 +105,22 @@ There is no command for this. Open `config.json` (on Linux `~/.config/tdkd/confi
 ```
 
 To use another profile for the folder, run `tdkd-broker profile bind` again with the new name. It replaces the entry.
+
+## Find a mistake in the settings
+
+Some mistakes stop every question with exit code 22. Others have no effect that you would notice, for example `rate_limit` instead of `rate_limits`. `tdkd status` counts both, and this command lists them with their line and a correction:
+
+```sh
+tdkd doctor
+```
+
+It checks `config.json` and the `.agents/.tdkd.json` that counts in this folder, and sorts what it finds:
+
+- An **error** stops `tdkd` in this folder.
+- A **warning** is about an entry that has no effect, or that is an error in another folder.
+- **Not checked** is a name that only the vault knows, while its profile is not unlocked. Unlock the profile and run the command again, or compare the name with `tdkd-broker profile list`. For the [broker service](provision-l2.md), this happens only while it does not answer, and the command shown is the one for its vault.
+
+The command only reads. It changes nothing, asks no model and costs nothing. To correct a mistake, run the command that it shows or change the file yourself. It also shows the settings that you can change, with their range and the value that counts now. For a program, `tdkd doctor --json` prints the same as JSON.
 
 ## A profile is not a boundary
 
