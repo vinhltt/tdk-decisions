@@ -54,6 +54,9 @@ internal sealed class ClientHarness : IDisposable
 
     public string? NewerVersion { get; set; }
 
+    /// <summary>How often a command looked for a newer version, which leaves a file behind in the program.</summary>
+    public int UpdateChecks { get; private set; }
+
     /// <summary>Stands still, apart from the pauses, so that a test decides how long a command takes.</summary>
     public ManualClock Clock { get; } = new();
 
@@ -108,7 +111,7 @@ internal sealed class ClientHarness : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private ClientContext CreateContext(string input) => new()
+    public ClientContext CreateContext(string input = "") => new()
     {
         User = User,
         CurrentDirectory = () => WorkingDirectory,
@@ -121,7 +124,7 @@ internal sealed class ClientHarness : IDisposable
         Transport = OperatingSystem.IsWindows() ? CreatePipeTransport(Trust) : new UnixSocketTransport(Trust),
         HasService = HasService,
         Host = new FixedHost(Host),
-        Updates = new FixedUpdate(NewerVersion),
+        Updates = new FixedUpdate(NewerVersion, () => UpdateChecks++),
         Clock = Clock,
         Delay = async (pause, _) =>
         {
@@ -153,9 +156,12 @@ internal sealed class ClientHarness : IDisposable
         public HostFacts Inspect() => facts;
     }
 
-    private sealed class FixedUpdate(string? newer) : IUpdateCheck
+    private sealed class FixedUpdate(string? newer, Action onCheck) : IUpdateCheck
     {
-        public Task<string?> FindNewerVersionAsync(string currentVersion, CancellationToken cancellationToken) =>
-            Task.FromResult(newer);
+        public Task<string?> FindNewerVersionAsync(string currentVersion, CancellationToken cancellationToken)
+        {
+            onCheck();
+            return Task.FromResult(newer);
+        }
     }
 }

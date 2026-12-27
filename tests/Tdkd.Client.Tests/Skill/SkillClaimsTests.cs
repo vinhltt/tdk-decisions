@@ -6,6 +6,7 @@ using Tdkd.Client.Commands;
 using Tdkd.Client.Decisions;
 using Tdkd.Client.Fallback;
 using Tdkd.Client.Providers;
+using Tdkd.Client.Settings;
 using Tdkd.Client.Tests.Transport;
 using Tdkd.Client.Transport;
 using Tdkd.Contracts;
@@ -163,6 +164,42 @@ public class SkillClaimsTests
         Assert.Contains(BatchReason.NotSent, explained);
         Assert.Contains(BatchReason.OutOfTime, explained);
         Assert.Empty(explained.Except(known));
+    }
+
+    /// <summary>An agent finds a mistake in the settings, and the correction for the user, by these words.</summary>
+    [Fact]
+    public void The_output_about_the_settings_has_the_words_that_the_skill_looks_for()
+    {
+        using var harness = new ClientHarness();
+        harness.WriteConfig(
+            """{"default_profile":"sample dev","rate_limit":{},"providers":{"OpenRouter":{"rate_limits":{"max_parallel":3}},"sample-gw":{}}}""");
+
+        var status = harness.Run("status").Output;
+        var result = harness.Run("doctor", "--json");
+
+        Assert.Contains("\nsettings: 1 error, 2 warnings; run 'tdkd doctor'", status.ReplaceLineEndings("\n"));
+        Assert.Contains("A `settings:` line", Read("SKILL.md"));
+        var settings = Read("references/settings.md");
+        Assert.Contains("`settings: 1 error, 2 warnings; run 'tdkd doctor'`", settings);
+        Assert.Equal(ExitCodes.ProfileInvalid, result.ExitCode);
+        foreach (var name in new[]
+        {
+            "files", "state", "broker", "problem", "problems", "severity", "where", "path", "line", "message", "current", "allowed",
+            "fix", "commands", "edit", "instruction", "json", "check_with", "settings", "batch_limits", "max_parallel",
+            "requests_per_minute", "value", "level", "change_with",
+        })
+        {
+            Assert.Contains($"\"{name}\":", result.Output);
+            Assert.Matches($@"`([a-z_]+\.)?{name}`", settings);
+        }
+
+        foreach (var severity in new[] { "error", "warning", "unchecked" })
+        {
+            Assert.Contains($"\"severity\":\"{severity}\"", result.Output);
+            Assert.Contains($"| `{severity}` |", settings);
+        }
+
+        Assert.Contains($"`{ShownText.WithoutBroker.Of(new string('x', 58))}`", settings);
     }
 
     /// <summary>The times that the skill gives an agent are the ones after which the program gives up.</summary>

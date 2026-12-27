@@ -105,6 +105,8 @@ If two `unlock` commands run at the same time, the second one waits until the fi
 | Settings without secrets: `config.json` | `~/.config/tdkd` | `~/Library/Application Support/tdkd` | `%LOCALAPPDATA%\tdkd` |
 | Audit log and highest vault number: `audit.log`, `vault-generation` | `~/.local/state/tdkd` | `~/Library/Application Support/tdkd/state` | `%LOCALAPPDATA%\tdkd\state` |
 
+`tdkd status` prints where `config.json` is for you. [`tdkd doctor`](profiles.md#find-a-mistake-in-the-settings) also says which variable moved it, and which variable has no effect because its path is not absolute.
+
 On Linux, the variables `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_STATE_HOME` move these folders. The broker listens on a socket in `$XDG_RUNTIME_DIR/tdkd`. When that variable is not set, both programs use `/run/user/<your user id>/tdkd`, the folder of your login session, if only you can enter it. Without such a folder they use `~/.local/state/tdkd/run`.
 
 If `tdkd status` says that the broker is locked right after you unlocked it, `XDG_RUNTIME_DIR` probably has one value for the broker and another one for `tdkd`. Give both the same value, or remove the variable. `tdkd-broker lock` looks in the same folder as `tdkd`, so it does not reach that broker either.

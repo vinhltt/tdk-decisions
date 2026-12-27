@@ -171,6 +171,8 @@ It is not rotated and grows until you move it away. At L1 it belongs to you, so 
 
 A key is protected only when you type it at the prompt that asks for it. `tdkd-broker profile set-models` and `tdkd-broker rate-limit set` cannot know that a word is a key and not a name, so a key given there as a profile, a provider or a model can end up in `config.json` as plain text. A key that is used as a model id is also sent to the provider and written into the [audit log](budget-and-audit.md#the-audit-log). Replace such a key at its provider, and delete it from these files.
 
+An agent reads what `tdkd doctor` prints about `config.json`. So it never prints the value of a field that it does not know, and of a name or another text that it does not know it prints only the length when the text is longer than 24 characters, as keys usually are. A shorter key in the place of a name is shown, and so is a key inside an absolute path or the address of an endpoint. The same holds for the message with exit code 22.
+
 ## How these statements are checked
 
 The tests below run on every change, on Linux x64 and arm64, most of them also on macOS x64 and arm64, and those for Windows on Windows Server 2025. The end-to-end tests attack the published programs.

@@ -56,7 +56,7 @@ Run the `tdkd-broker` commands yourself, in your own terminal. Have your passwor
    tdkd-broker unlock
    ```
 
-5. Check the state and ask a question.
+5. Check the state and ask a question. If `tdkd status` counts mistakes in the settings, `tdkd doctor` lists them.
 
    ```sh
    tdkd status
@@ -99,7 +99,7 @@ Set up keys and limits:
 
 - [Providers](docs/providers.md)
 - [Custom endpoints](docs/custom-endpoints.md)
-- [Profiles](docs/profiles.md)
+- [Profiles](docs/profiles.md), and how to find a mistake in the settings
 - [Key sources](docs/key-sources.md): the vault, an environment variable or a helper program
 - [Budget and audit log](docs/budget-and-audit.md)
 - [Key rotation and recovery](docs/key-rotation-and-recovery.md)

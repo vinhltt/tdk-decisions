@@ -8,7 +8,7 @@ Both programs tell you with the exit code what kind of problem there was, and pr
 | 2 | InvalidUsage | both | Wrong syntax or an invalid request | Read the message. It names the first problem, for example content that is [too long for the model](providers.md). |
 | 20 | BrokerLocked | tdkd | The broker is locked or not running | Run `tdkd-broker unlock` in your terminal. On a machine with the [broker service](provision-l2.md), run the command in the message, which starts the service again; a service without a key does not run, so [provision one](provision-l2.md) first. |
 | 21 | ProfileNotUnlocked | tdkd | The profile is not unlocked, or does not exist | Unlock the profile the message names. The [broker service](provision-l2.md) has no unlock: there the profile is missing from its vault, and the message names the command that adds it. If you did not expect that name or misspelled it, see [which profile is used](profiles.md#which-profile-is-used). |
-| 22 | ProfileInvalid | tdkd | No valid profile is selected, or config.json or .agents/.tdkd.json is invalid | Correct the file or the name in the message, or [bind the folder to a profile](profiles.md#choose-the-profile-for-a-project). |
+| 22 | ProfileInvalid | tdkd | No valid profile is selected, or config.json or .agents/.tdkd.json is invalid | Run `tdkd doctor`, which lists [every mistake and its correction](profiles.md#find-a-mistake-in-the-settings). If no profile is selected, [bind the folder to a profile](profiles.md#choose-the-profile-for-a-project). |
 | 30 | BudgetExhausted | tdkd | The daily budget is used up | Wait for the next UTC day, or raise [the limit](budget-and-audit.md#limit-requests-and-tokens) for the provider that the message names. |
 | 31 | NotAllowed | tdkd | The route, model or provider is not allowed | Compare with `tdkd models`. Allow the model, or add the provider to the profile. |
 | 40 | UpstreamFailed | tdkd | The upstream failed or gave no usable answer (5xx, 408, 409, timeout, or still 429 after retries) | Try again in a minute. The same code comes when the broker itself does not answer within three minutes. If the message says `upstream_response_withheld`, do not: the answer repeated your key or could not be searched for it. Check what runs at that address. |
@@ -26,6 +26,8 @@ Both programs tell you with the exit code what kind of problem there was, and pr
 | 70 | InternalError | both | Internal error | Read the message. If it does not help, [open an issue](https://github.com/vinhltt/tdk-decisions/issues) without your question, your settings or any key in it. |
 | 130 | Interrupted | tdkd | Stopped by SIGINT, for example with Ctrl+C | Nothing is wrong. A request that was already sent may still count towards the budget and cost money, so think before you send it again. |
 | 143 | Terminated | tdkd | Stopped by SIGTERM, for example by a time limit | As for 130. Give the command more time if a time limit ended it: `tdkd` can wait for several minutes, and a batch takes up to nine. Lines that a batch printed already are complete answers. |
+
+`tdkd doctor` ends with code 22 when it found an error, which would stop other commands too, and prints everything it found all the same. With warnings alone it ends with code 0.
 
 ## With a list of models
 

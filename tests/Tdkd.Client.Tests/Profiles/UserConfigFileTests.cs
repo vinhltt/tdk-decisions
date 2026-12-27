@@ -24,6 +24,7 @@ public sealed class UserConfigFileTests : IDisposable
     [InlineData("""{"projects":[null]}""")]
     [InlineData("""{"projects":[{"path":"relative","profile":"sample-dev"}]}""")]
     [InlineData("""{"projects":[{"path":"~/work","profile":"sample-dev"}]}""")]
+    [InlineData("""{"projects":[{"path":"/work\u0000","profile":"sample-dev"}]}""")]
     [InlineData("""{"local_endpoints":[null]}""")]
     [InlineData("""{"local_endpoints":[{"name":"sample-local"}]}""")]
     public void An_invalid_file_is_an_error_and_not_a_default(string json)
@@ -62,7 +63,7 @@ public sealed class UserConfigFileTests : IDisposable
         Assert.Equal(ExitCodes.ProfileInvalid, failure.ExitCode);
         Assert.Contains("config.json", failure.Message);
         Assert.Contains(problem, failure.Message);
-        Assert.EndsWith(". Tell the user", failure.Message);
+        Assert.EndsWith(". Run 'tdkd doctor' and tell the user", failure.Message);
     }
 
     [Theory]

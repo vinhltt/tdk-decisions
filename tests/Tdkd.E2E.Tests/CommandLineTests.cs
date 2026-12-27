@@ -23,7 +23,7 @@ public class CommandLineTests
         var broker = await ProcessRunner.RunAsync(PublishedBinaries.Broker, ["--help"]);
 
         Assert.Equal((ExitCodes.Success, ExitCodes.Success), (client.ExitCode, broker.ExitCode));
-        Assert.All(["status", "decide", "is", "choose", "score", "skill"],
+        Assert.All(["status", "doctor", "decide", "is", "choose", "score", "skill"],
             command => Assert.Contains($"  {command} ", client.StandardOutput));
         Assert.All(["setup", "unlock", "lock", "key", "recover", "update", "service"],
             command => Assert.Contains($"  {command} ", broker.StandardOutput));

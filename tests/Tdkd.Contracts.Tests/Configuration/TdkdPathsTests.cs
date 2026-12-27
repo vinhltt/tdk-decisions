@@ -44,6 +44,31 @@ public class TdkdPathsTests
         })));
     }
 
+    [Fact]
+    public void Only_a_variable_that_has_an_effect_is_named_as_the_one_that_moved_the_file()
+    {
+        Assert.Equal("XDG_CONFIG_HOME", TdkdPaths.VariableOfConfigFile(Linux(new() { ["XDG_CONFIG_HOME"] = "/c" })));
+        Assert.Null(TdkdPaths.VariableOfConfigFile(Linux(new() { ["XDG_CONFIG_HOME"] = "relative/dir", ["XDG_DATA_HOME"] = "/d" })));
+        Assert.Null(TdkdPaths.VariableOfConfigFile(Linux([])));
+    }
+
+    [Fact]
+    public void Variables_without_an_effect_are_named()
+    {
+        Assert.Equal(
+            ["XDG_CONFIG_HOME", "XDG_RUNTIME_DIR"],
+            TdkdPaths.IgnoredVariables(Linux(new()
+            {
+                ["XDG_CONFIG_HOME"] = "relative/dir",
+                ["XDG_DATA_HOME"] = "/d",
+                ["XDG_STATE_HOME"] = "",
+                ["XDG_RUNTIME_DIR"] = "run",
+            })));
+        Assert.Empty(TdkdPaths.IgnoredVariables(Linux([])));
+        Assert.Empty(TdkdPaths.IgnoredVariables(
+            new UserEnvironment(OsFamily.MacOS, "/home/sample", "sample", _ => "relative/dir")));
+    }
+
     [Theory]
     [InlineData(null, "/run/user/1000/tdkd")]
     [InlineData("", "/run/user/1000/tdkd")]
