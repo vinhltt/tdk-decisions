@@ -51,7 +51,7 @@ public sealed class PassphraseCommandTests : IDisposable
     {
         _world.WithProfile();
         var user = _world.UserWithPassphrase;
-        user.Answers(Generate, "y").Types("Type the passphrase to confirm", () => user.ShownSecrets[0]);
+        user.Answers(Generate, "y").Types("Passphrase: ", () => user.ShownSecrets[0]);
 
         var result = await _world.RunAsync(user, "vault", "change-passphrase");
 
@@ -69,7 +69,7 @@ public sealed class PassphraseCommandTests : IDisposable
         var before = File.ReadAllBytes(_world.VaultFile);
 
         var changed = await _world.RunAsync(
-            _world.UserWithPassphrase.Answers(Generate, "").LeavesAt("Type the passphrase to confirm", isHidden: true),
+            _world.UserWithPassphrase.Answers(Generate, "").LeavesAt("Passphrase: ", isHidden: true),
             "vault", "change-passphrase");
         var recovered = await _world.RunAsync(
             new UserAtTerminal().Types(RecoveryPrompt, () => _world.RecoveryKey).Answers(Generate, "n").LeavesAt(Choose, isHidden: true),

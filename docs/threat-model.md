@@ -48,6 +48,7 @@ A program under your account that wants your key still has ways, and L1 does not
 
 - **Replace the program.** `~/.local/bin/tdkd-broker` belongs to you, and so do your shell profile and its aliases. A false broker that you start yourself gets your passphrase.
 - **Watch you type.** Whatever can read your terminal or your keyboard sees the passphrase.
+- **See how long it is.** On Linux and macOS, the prompt shows one `*` for each character of a passphrase or key. Whoever sees the screen learns its length, up to the end of the line, and so does whatever later reads the scrollback or a recording. A recording with times also shows how fast you typed. For a generated passphrase the length is worth about 4 of its 77 bits. One that you chose yourself loses more when it is short or common. Windows shows nothing.
 - **Wait for a key from a variable or a helper.** Such a key exists outside the broker for a moment; see [key sources](#key-sources).
 - **Change files that are yours.** It can edit `config.json`, delete or change the audit log, or put back an older vault.
 
@@ -192,6 +193,7 @@ The tests below run on every change, on Linux x64 and arm64, most of them also o
 | Windows: memory, threads, access token and dump | [UnlockedBrokerTests](../tests/Tdkd.E2E.Tests/Windows/UnlockedBrokerTests.cs), [ProcessProbeTests](../tests/Tdkd.E2E.Tests/Windows/ProcessProbeTests.cs) |
 | Windows: libraries next to the programs | [PlantedLibraryTests](../tests/Tdkd.E2E.Tests/Windows/PlantedLibraryTests.cs) |
 | Windows: false brokers, and programs that join the pipe | [PipeTakeoverTests](../tests/Tdkd.E2E.Tests/Windows/PipeTakeoverTests.cs), [PipeOwnerTests](../tests/Tdkd.E2E.Tests/Windows/PipeOwnerTests.cs) |
+| A prompt shows how long a secret is, but not what it is | [UserTerminalTests](../tests/Tdkd.Broker.Tests/Terminal/UserTerminalTests.cs) |
 | Commands refuse to run without a terminal | [NoTerminalTests](../tests/Tdkd.E2E.Tests/Unlock/NoTerminalTests.cs), [VaultProtectionTests](../tests/Tdkd.Broker.Tests/Commands/VaultProtectionTests.cs) |
 | Install and update refuse a folder that others can change, and an older release | [ShellInstallScriptTests](../tests/Tdkd.E2E.Tests/Install/ShellInstallScriptTests.cs), [UpdateCommandTests](../tests/Tdkd.E2E.Tests/Install/UpdateCommandTests.cs), [WriteAccessAclTests](../tests/Tdkd.Broker.Tests/Update/WriteAccessAclTests.cs) |
 | Keys from variables and helpers | [EnvironmentKeyTests](../tests/Tdkd.E2E.Tests/KeySources/EnvironmentKeyTests.cs), [HelperKeyTests](../tests/Tdkd.E2E.Tests/KeySources/HelperKeyTests.cs) |

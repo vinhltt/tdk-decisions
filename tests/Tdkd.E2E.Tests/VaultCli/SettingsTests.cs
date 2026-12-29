@@ -135,7 +135,7 @@ public class SettingsTests
     private static Task<PtyResult> CompareAsync(BrokerSandbox user, string keyFile) => user.RunVaultCommandAsync(
         ["key", "compare", BrokerSandbox.Endpoint, "--profile", BrokerSandbox.Profile], TypeKey(keyFile));
 
-    private static PtyStep TypeKey(string keyFile) => PtyStep.TypeFile("(not shown while you type): ", keyFile);
+    private static PtyStep TypeKey(string keyFile) => PtyStep.TypeFile(BrokerSandbox.KeyPrompt, keyFile);
 
     private static async Task RunCommandsThatChangeTheVaultAsync(BrokerSandbox user)
     {

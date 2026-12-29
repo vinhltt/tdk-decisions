@@ -32,14 +32,14 @@ public sealed class FirstUseTests
         // A built-in provider has a fixed address on the internet, so the upstream of this test is a declared endpoint.
         await RequireSuccessAsync(
             world,
-            [world.TypePassphrase(), PtyStep.TypeText("Enter for none", "\n")],
+            [world.TypePassphrase(), PtyStep.TypeText(CommandWorld.KeyPrompt, "\n")],
             "endpoint", "add", Endpoint, "--profile", CommandWorld.Profile, "--origin", upstream.Origin,
             "--format", "systemone", "--auth-header", "Authorization");
         await RequireSuccessAsync(
             world,
             [
                 world.TypePassphrase(), PtyStep.TypeText("Use the key over http all the same? [y/N] ", "y\n"),
-                world.TypeSecret($"Key for {Endpoint}", key),
+                world.TypeSecret(CommandWorld.KeyPrompt, key),
             ],
             "key", "add", "--profile", CommandWorld.Profile, "--provider", Endpoint);
 
@@ -65,7 +65,7 @@ public sealed class FirstUseTests
         await broker.ForwardAsync(Endpoint);
         var changed = await world.RunAsync(
             world.UserWithPassphrase.Answers("Replace it?", "y").Answers("over http all the same?", "y")
-                .Types($"Key for {Endpoint}", second),
+                .TypesKey(Endpoint, second),
             "key", "add", "--profile", CommandWorld.Profile, "--provider", Endpoint);
         var listed = await world.RunAsync(world.UserWithPassphrase, "key", "list");
         await broker.ForwardAsync(Endpoint);

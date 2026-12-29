@@ -150,7 +150,7 @@ public class InstallationTests
                 "endpoint", "add", ServiceMachine.Endpoint, "--profile", ServiceMachine.Profile, "--origin", "http://127.0.0.1:9",
                 "--format", "systemone", "--auth-header", "x-api-key", "--service",
             ],
-            PtyStep.TypeFromScreen("Enter for none): ", _ =>
+            PtyStep.TypeFromScreen(BrokerSandbox.KeyPrompt, _ =>
             {
                 groups = Task.Run(ReadGroupsAsync).GetAwaiter().GetResult();
                 return "\u0003";

@@ -78,6 +78,29 @@ public class SecretLineTests
         Assert.Equal("sample", secret);
     }
 
+    [Theory]
+    [InlineData("", 0)]
+    [InlineData("a b\t", 4)]
+    [InlineData("pässwörd…", 9)] // characters of two and three bytes
+    [InlineData("🔑", 1)] // four bytes, and two characters of .NET
+    [InlineData("typo\u007f\u007f", 2)]
+    [InlineData("ä\u007f\u007f", 0)]
+    [InlineData("one two\u0017", 4)]
+    [InlineData("wrong\u0015", 0)]
+    [InlineData("a\u0016", 1)] // the key that takes the next one as it is
+    [InlineData("a\u0016\u0015", 2)]
+    [InlineData("0123456789abcdef and more", MaxBytes)]
+    public void Each_character_counts_once(string typed, int expected)
+    {
+        using var line = new SecretLine(Keys, MaxBytes);
+        foreach (var value in Encoding.UTF8.GetBytes(typed))
+        {
+            line.Type(value);
+        }
+
+        Assert.Equal(expected, line.CharacterCount);
+    }
+
     /// <summary>Types until the line is no longer open.</summary>
     private static LineProgress Type(string typed, out string? secret, LineKeys? keys = null)
     {

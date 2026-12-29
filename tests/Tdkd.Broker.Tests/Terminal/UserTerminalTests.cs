@@ -84,6 +84,55 @@ public sealed class UserTerminalTests : IDisposable
         Assert.Contains(DigestOf(System.Text.Encoding.UTF8.GetBytes(expected)), result.Screen);
     }
 
+    [Fact]
+    public async Task Each_character_shows_as_a_star_until_it_is_erased()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The prompt of Windows shows nothing");
+
+        // Every step waits for what the one before it changed on the screen.
+        var result = await RunHelperAsync(
+        [
+            PtyStep.TypeText(Prompt, "\u007fpä ss"), // the first key has nothing to erase
+            PtyStep.TypeText("*****", "\u007f"),
+            PtyStep.TypeText("\b \b", "\u0017"), // Ctrl-W
+            PtyStep.TypeText("\b \b", "\u0015"), // Ctrl-U
+            PtyStep.TypeText("\b \b\b \b\b \b", "sample\n"),
+        ]);
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains(DigestOf("sample"u8.ToArray()), result.Screen);
+        Assert.Equal($"{Prompt}******", FirstLineOf(result.Screen));
+    }
+
+    /// <summary>
+    /// The width comes from the terminal. A width of 80 would prove nothing, because the prompt also takes it when it cannot read
+    /// the real one.
+    /// </summary>
+    [Theory]
+    [InlineData(20, 11)]
+    [InlineData(100, 91)]
+    [InlineData(0, 71)] // a terminal that does not know its width
+    public async Task The_stars_stay_in_the_line_of_the_prompt(int columns, int room)
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The prompt of Windows shows nothing");
+        var stars = new string('*', room);
+        var script = $"stty cols {columns}; exec '{DotnetHost.FileName}' '{Helper}' {ReadSecret}";
+
+        var result = await PtyHarness.RunAsync(new PtyCommand("/bin/sh", ["-c", script])
+        {
+            Steps =
+            [
+                PtyStep.TypeText(Prompt, new string('a', room + 5)),
+                PtyStep.TypeText(stars, new string('\u007f', 6) + "\n"), // one more than there was no room for
+            ],
+        });
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains(DigestOf(System.Text.Encoding.UTF8.GetBytes(new string('a', room - 1))), result.Screen);
+        Assert.DoesNotContain(stars + "*", result.Screen);
+        Assert.Equal(Prompt + stars[1..], FirstLineOf(result.Screen));
+    }
+
     [Theory]
     [InlineData(1023)]
     [InlineData(1024)] // from here on, the terminal of macOS keeps no line end
@@ -257,6 +306,26 @@ public sealed class UserTerminalTests : IDisposable
             Steps = steps,
             RedirectStandardStreams = redirectStandardStreams,
         });
+
+    /// <summary>The first line as a person sees it in the end, after everything that was erased.</summary>
+    private static string FirstLineOf(string screen)
+    {
+        var line = new System.Text.StringBuilder();
+        var column = 0;
+        foreach (var character in screen[..screen.IndexOf("\r\n", StringComparison.Ordinal)])
+        {
+            if (character == '\b')
+            {
+                column--;
+                continue;
+            }
+
+            line.Length = Math.Max(line.Length, column + 1);
+            line[column++] = character;
+        }
+
+        return line.ToString().TrimEnd(' ');
+    }
 
     private static string[] LinesOf(string output) => output.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
 

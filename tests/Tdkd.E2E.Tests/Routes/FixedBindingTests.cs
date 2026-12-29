@@ -56,7 +56,7 @@ public class FixedBindingTests
             ["key", "add", "--profile", BrokerSandbox.Profile, "--provider", BrokerSandbox.Endpoint],
             [
                 PtyStep.TypeText("Replace it? [y/N] ", "y\n"), .. BrokerSandbox.AgreeToHttp(upstream.Origin),
-                PtyStep.TypeFile("(not shown while you type): ", user.FileWith(replaced)),
+                PtyStep.TypeFile(BrokerSandbox.KeyPrompt, user.FileWith(replaced)),
             ]);
         Assert.Contains("The running broker still uses the old settings.", added.StandardOutput);
         await AssertNextRequestUsesAsync(user, upstream, key);

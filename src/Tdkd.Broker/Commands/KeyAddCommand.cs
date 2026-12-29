@@ -234,7 +234,7 @@ internal static class KeyAddCommand
 
     private static StoredKey AskForKey(IUserTerminal terminal, string provider)
     {
-        var typed = terminal.ReadKey($"Key for {provider} (not shown while you type): ")!;
+        var typed = terminal.ReadKey($"Paste the key for {provider}.")!;
         try
         {
             return StoredKeys.Create(typed);

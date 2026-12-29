@@ -30,7 +30,7 @@ public sealed class ServiceCommandTests : IDisposable
         _world.Service.Installed();
         var key = _world.NewSecret();
 
-        var result = await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", key));
+        var result = await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, key));
 
         Assert.Equal((ExitCodes.Success, ""), (result.ExitCode, result.Error));
         Assert.Equal(["store identity", "restart"], _world.Service.Actions);
@@ -48,11 +48,11 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task The_next_key_goes_into_the_same_vault()
     {
         _world.Service.Installed();
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
         _world.Service.Actions.Clear();
 
         var result = await _world.RunAsync(
-            new UserAtTerminal().Types("Key for openai", _world.NewSecret()),
+            new UserAtTerminal().TypesKey("openai", _world.NewSecret()),
             "provision", "--profile", CommandWorld.Profile, "--provider", "openai");
 
         Assert.Equal(ExitCodes.Success, result.ExitCode);
@@ -67,7 +67,7 @@ public sealed class ServiceCommandTests : IDisposable
     {
         _world.Service.Installed();
 
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
 
         Assert.False(File.Exists(_world.VaultFile));
         Assert.False(File.Exists(_world.Paths.ConfigFile));
@@ -78,9 +78,9 @@ public sealed class ServiceCommandTests : IDisposable
     {
         _world.Service.Installed();
 
-        var canceled = await ProvisionAsync(new UserAtTerminal().LeavesAt($"Key for {OpenRouter}", isHidden: true));
+        var canceled = await ProvisionAsync(new UserAtTerminal().LeavesAt(CommandWorld.KeyPrompt, isHidden: true));
         var profiles = _world.Service.Read(payload => payload.Profiles.Count);
-        var repeated = await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        var repeated = await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
 
         Assert.Equal((ExitCodes.InvalidUsage, 0), (canceled.ExitCode, profiles));
         Assert.Equal(ExitCodes.Success, repeated.ExitCode);
@@ -103,7 +103,7 @@ public sealed class ServiceCommandTests : IDisposable
     {
         _world.Service.Installed().StoredWith = IdentityProtection.FilePermissions;
 
-        var result = await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        var result = await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
 
         Assert.Contains("cannot encrypt", result.User.Prose);
     }
@@ -176,12 +176,12 @@ public sealed class ServiceCommandTests : IDisposable
         await RunAsync("profile add sample-dev");
         await RunAsync(
             "endpoint add sample-gw --profile sample-dev --origin https://sample.example --format systemone --auth-header x-api-key",
-            new UserAtTerminal().Types("Key for sample-gw", _world.NewSecret()));
+            new UserAtTerminal().TypesKey("sample-gw", _world.NewSecret()));
         await RunAsync("budget set --profile sample-dev --provider sample-gw --requests-per-day 7");
         await RunAsync("model allow sample-1 --profile sample-dev --provider sample-gw");
         await RunAsync(
             "key add --profile sample-dev --provider openrouter",
-            new UserAtTerminal().Types("Key for openrouter", _world.NewSecret()));
+            new UserAtTerminal().TypesKey("openrouter", _world.NewSecret()));
         await RunAsync("profile set-provider sample-dev openrouter");
 
         Assert.Equal(["store identity", .. Enumerable.Repeat("restart", 6)], _world.Service.Actions);
@@ -210,14 +210,14 @@ public sealed class ServiceCommandTests : IDisposable
         _world.Service.Installed();
         await _world.RunAsync(new UserAtTerminal(), "profile", "add", CommandWorld.Profile, "--service");
         await _world.RunAsync(
-            new UserAtTerminal().Types("Enter for none", () => ""),
+            new UserAtTerminal().TypesKey("sample-local", () => ""),
             "endpoint", "add", "sample-local", "--profile", CommandWorld.Profile, "--origin", "http://127.0.0.1:8080",
             "--format", "systemone", "--auth-header", "x-api-key", "--service");
 
         var declined = await AddAsync(new UserAtTerminal().Answers(HttpQuestion, ""));
         var keptEmpty = HasKey();
         var added = await AddAsync(
-            new UserAtTerminal().Answers(HttpQuestion, "y").Types("Key for sample-local", _world.NewSecret()));
+            new UserAtTerminal().Answers(HttpQuestion, "y").TypesKey("sample-local", _world.NewSecret()));
 
         Assert.Equal((ExitCodes.InvalidUsage, false), (declined.ExitCode, keptEmpty));
         Assert.Equal((ExitCodes.Success, true), (added.ExitCode, HasKey()));
@@ -232,7 +232,7 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task Looking_at_the_vault_does_not_restart_the_service()
     {
         _world.Service.Installed();
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
         _world.Service.Actions.Clear();
 
         var keys = await _world.RunAsync(new UserAtTerminal(), "key", "list", "--service");
@@ -266,7 +266,7 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task A_service_that_does_not_start_again_is_an_error_and_the_change_stays()
     {
         _world.Service.Installed();
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
         _world.Service.Failure = new CommandException("sample failure", ExitCodes.InternalError);
 
         var result = await _world.RunAsync(new UserAtTerminal(), "profile", "add", "sample-new", "--service");
@@ -281,7 +281,7 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task An_older_vault_of_the_service_is_refused_until_an_administrator_accepts_it()
     {
         _world.Service.Installed();
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
         var older = File.ReadAllBytes(_world.Service.VaultFile);
         await _world.RunAsync(new UserAtTerminal(), "profile", "add", "sample-new", "--service");
         File.WriteAllBytes(_world.Service.VaultFile, older);
@@ -317,7 +317,7 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task Uninstalling_keeps_the_vault_unless_the_user_says_otherwise(string answer, string outcome, string message)
     {
         _world.Service.Installed();
-        await ProvisionAsync(new UserAtTerminal().Types($"Key for {OpenRouter}", _world.NewSecret()));
+        await ProvisionAsync(new UserAtTerminal().TypesKey(OpenRouter, _world.NewSecret()));
         _world.Service.Actions.Clear();
 
         var result = await _world.RunAsync(new UserAtTerminal().Answers("[y/N]", answer), "service", "uninstall");

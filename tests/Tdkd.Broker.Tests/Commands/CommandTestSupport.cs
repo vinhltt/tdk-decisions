@@ -18,10 +18,14 @@ namespace Tdkd.Broker.Tests.Commands;
 /// </summary>
 internal sealed class UserAtTerminal : IUserTerminal
 {
+    // The longest passphrase that setup can generate has 59 characters, and a mask leaves the last column of the terminal free.
+    private const int LongestHiddenPrompt = 80 - 59 - 1;
+
     private readonly Queue<Reply> _replies = new();
     private readonly StringBuilder _screen = new();
+    private int _endOfLastReply;
 
-    private sealed record Reply(string Prompt, bool IsHidden, Func<string?> Type);
+    private sealed record Reply(string Prompt, bool IsHidden, Func<string?> Type, string Request = "");
 
     /// <summary>Prompts and lines, without the secrets that were shown on purpose.</summary>
     public string Screen => _screen.ToString();
@@ -42,6 +46,12 @@ internal sealed class UserAtTerminal : IUserTerminal
     /// <param name="type">Called when the prompt appears, so it can use what was shown before.</param>
     public UserAtTerminal Types(string prompt, Func<string> type) => Expect(new Reply(prompt, true, type));
 
+    /// <summary>Types a key after the command said which one it wants.</summary>
+    public UserAtTerminal TypesKey(string provider, SentinelKey secret) => TypesKey(provider, () => secret.Value);
+
+    public UserAtTerminal TypesKey(string provider, Func<string> type) =>
+        Expect(new Reply(CommandWorld.KeyPrompt, true, type, $"Paste the key for {provider}."));
+
     public UserAtTerminal Answers(string prompt, string text) => Answers(prompt, () => text);
 
     /// <param name="answer">Called when the prompt appears, so something else can happen while the command waits.</param>
@@ -50,7 +60,16 @@ internal sealed class UserAtTerminal : IUserTerminal
     /// <summary>Ends the input at a prompt, as Ctrl-D does.</summary>
     public UserAtTerminal LeavesAt(string prompt, bool isHidden = false) => Expect(new Reply(prompt, isHidden, () => null));
 
-    public byte[] ReadSecret(string prompt) => Encoding.UTF8.GetBytes(Next(prompt, isHidden: true));
+    public byte[] ReadSecret(string prompt)
+    {
+        if (prompt.Length > LongestHiddenPrompt)
+        {
+            Surprise = new InvalidOperationException($"The prompt '{prompt}' leaves too little room for what stands for the secret");
+            throw Surprise;
+        }
+
+        return Encoding.UTF8.GetBytes(Next(prompt, isHidden: true));
+    }
 
     public string ReadLine(string prompt) => Next(prompt, isHidden: false);
 
@@ -70,12 +89,16 @@ internal sealed class UserAtTerminal : IUserTerminal
 
     private string Next(string prompt, bool isHidden)
     {
+        var request = Prose[_endOfLastReply..];
         _screen.AppendLine(prompt);
+        _endOfLastReply = Prose.Length;
         if (!_replies.TryDequeue(out var reply) || reply.IsHidden != isHidden
-            || !prompt.Contains(reply.Prompt, StringComparison.Ordinal))
+            || !prompt.Contains(reply.Prompt, StringComparison.Ordinal)
+            || !request.Contains(reply.Request, StringComparison.Ordinal))
         {
             Surprise = new InvalidOperationException(
-                $"Expected {(reply is null ? "no prompt" : $"'{reply.Prompt}'")}, but the command asked '{prompt}'");
+                $"Expected {(reply is null ? "no prompt" : $"'{reply.Request} {reply.Prompt}'")}, but the command asked "
+                + $"'{request}{prompt}'");
             throw Surprise;
         }
 
@@ -93,6 +116,7 @@ internal sealed class CommandWorld : IDisposable
 {
     public const string Profile = "sample-dev";
     public const string PassphrasePrompt = PassphraseIdentitySource.Prompt;
+    public const string KeyPrompt = TerminalQuestions.KeyPrompt;
     public const string Yes = "y";
 
     private readonly TemporaryDirectory _directory = new();

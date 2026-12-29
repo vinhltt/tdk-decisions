@@ -1,4 +1,5 @@
 using Tdkd.Contracts;
+using Tdkd.E2E.Tests.Support;
 using Tdkd.TestSupport;
 using Tdkd.TestSupport.Pty;
 
@@ -93,7 +94,7 @@ public sealed class SessionFolderTests : IDisposable
                 PtyStep.TypeText("Create a recovery key? [Y/n] ", "n\n"),
                 PtyStep.TypeFile("Vault passphrase: ", passphrase),
                 PtyStep.TypeFile("Vault passphrase: ", passphrase),
-                PtyStep.TypeText("Enter for none): ", "\n"),
+                PtyStep.TypeText(BrokerSandbox.KeyPrompt, "\n"),
                 PtyStep.TypeFile("Vault passphrase: ", passphrase),
             ],
         });

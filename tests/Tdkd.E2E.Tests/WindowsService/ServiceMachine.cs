@@ -137,13 +137,13 @@ internal sealed partial class ServiceMachine : IAsyncDisposable
                 "endpoint", "add", Endpoint, "--profile", Profile, "--origin", origin, "--format", "systemone",
                 "--auth-header", "x-api-key", "--service", .. trust,
             ],
-            [PtyStep.TypeFile("Enter for none): ", FileWith(key)), .. BrokerSandbox.AgreeToHttp(origin)]);
+            [PtyStep.TypeFile(BrokerSandbox.KeyPrompt, FileWith(key)), .. BrokerSandbox.AgreeToHttp(origin)]);
         return key;
     }
 
     public Task<PtyResult> ProvisionAsync(SentinelKey key) => RequireBrokerAsync(
         ["provision", "--profile", Profile, "--provider", "openrouter"],
-        PtyStep.TypeFile("Key for openrouter (not shown while you type): ", FileWith(key)));
+        PtyStep.TypeFile(BrokerSandbox.KeyPrompt, FileWith(key)));
 
     /// <summary>Runs the installed broker in a terminal of an administrator.</summary>
     public Task<PtyResult> RunBrokerAsync(IReadOnlyList<string> arguments, params PtyStep[] steps) =>

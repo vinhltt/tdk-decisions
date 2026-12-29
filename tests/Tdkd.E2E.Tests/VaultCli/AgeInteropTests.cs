@@ -54,7 +54,7 @@ public class AgeInteropTests
         BrokerSandbox.AssertSuccess(
             await user.RunBrokerAsync(
                 ["key", "add", "--profile", BrokerSandbox.Profile, "--provider", "openrouter"],
-                [passphrase, PtyStep.TypeFile("(not shown while you type): ", user.FileWith(key))]),
+                [passphrase, PtyStep.TypeFile(BrokerSandbox.KeyPrompt, user.FileWith(key))]),
             "key add");
         return key;
     }

@@ -28,7 +28,8 @@ internal static class NewPassphrase
             terminal.WriteParagraph("Save it in your password manager or write it on paper now. It is not shown again.");
             ConfirmSaved(
                 terminal,
-                "Type the passphrase to confirm that you saved it: ",
+                "Type the passphrase to confirm that you saved it.",
+                "Passphrase: ",
                 "That is not the passphrase above.",
                 typed => CryptographicOperations.FixedTimeEquals(typed, passphrase));
             return passphrase;
@@ -41,8 +42,10 @@ internal static class NewPassphrase
     }
 
     /// <summary>Asks for something that was just shown until the user types it.</summary>
-    public static void ConfirmSaved(IUserTerminal terminal, string prompt, string mismatch, Func<byte[], bool> isRight)
+    public static void ConfirmSaved(
+        IUserTerminal terminal, string request, string prompt, string mismatch, Func<byte[], bool> isRight)
     {
+        terminal.WriteParagraph(request);
         while (true)
         {
             var typed = terminal.ReadSecret(prompt);

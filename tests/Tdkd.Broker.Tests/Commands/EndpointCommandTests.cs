@@ -28,12 +28,13 @@ public sealed class EndpointCommandTests : IDisposable
             $"sample comment\n{authority.CertificatePem}\n-----BEGIN PRIVATE KEY-----\nc2FtcGxl\n-----END PRIVATE KEY-----\n{other.CertificatePem}\n");
 
         var added = await AddAsync(
-            "sample-gw", _world.UserWithPassphrase.Types($"Key for sample-gw, sent only to {Origin}", key),
+            "sample-gw", _world.UserWithPassphrase.TypesKey("sample-gw", key),
             header: "x-api-key", more: ["--ca-file", caFile]);
         File.Delete(caFile);
         var list = await _world.RunAsync(_world.UserWithPassphrase, "endpoint", "list");
 
         Assert.Equal((ExitCodes.Success, ""), (added.ExitCode, added.Error));
+        Assert.Contains($"It is sent only to {Origin}. Press Enter if it needs none.", added.User.Prose);
         Assert.Contains($"with the key sk-sample-…{key.Value[^4..]}", added.Output);
         Assert.Contains("sample-gw is now the default provider of sample-dev", added.Output);
         Assert.Equal(
@@ -112,7 +113,7 @@ public sealed class EndpointCommandTests : IDisposable
         _world.WithProfile();
 
         var result = await AddAsync(
-            "sample-local", _world.UserWithPassphrase.Types("Enter for none", () => ""), origin: "http://127.0.0.1:8080");
+            "sample-local", _world.UserWithPassphrase.TypesKey("sample-local", () => ""), origin: "http://127.0.0.1:8080");
         var list = await _world.RunAsync(_world.UserWithPassphrase, "endpoint", "list", "--profile", "sample-dev");
 
         Assert.Equal(ExitCodes.Success, result.ExitCode);
@@ -131,14 +132,14 @@ public sealed class EndpointCommandTests : IDisposable
         foreach (var answer in new[] { "", "n" })
         {
             var declined = await AddAsync(
-                "sample-local", _world.UserWithPassphrase.Types("Enter for none", key).Answers(HttpQuestion, answer), origin);
+                "sample-local", _world.UserWithPassphrase.TypesKey("sample-local", key).Answers(HttpQuestion, answer), origin);
 
             Assert.Equal((ExitCodes.InvalidUsage, ""), (declined.ExitCode, declined.Output));
             Assert.Empty(_world.Read(payload => payload.Profiles[0].Bindings));
         }
 
         var added = await AddAsync(
-            "sample-local", _world.UserWithPassphrase.Types("Enter for none", key).Answers(HttpQuestion, "y"), origin);
+            "sample-local", _world.UserWithPassphrase.TypesKey("sample-local", key).Answers(HttpQuestion, "y"), origin);
 
         Assert.Equal((ExitCodes.Success, ""), (added.ExitCode, added.Error));
         Assert.Contains($"the program that answers at {origin} gets the key", added.User.Prose);
@@ -155,7 +156,7 @@ public sealed class EndpointCommandTests : IDisposable
         _world.WithProfile();
 
         var result = await AddAsync(
-            "sample-local", _world.UserWithPassphrase.Types("Enter for none", _world.NewSecret()), origin: "http://localhost:8080");
+            "sample-local", _world.UserWithPassphrase.TypesKey("sample-local", _world.NewSecret()), origin: "http://localhost:8080");
 
         Assert.Equal((ExitCodes.InvalidUsage, ""), (result.ExitCode, result.Output));
         Assert.Contains("http://127.0.0.1:8080 or http://[::1]:8080", result.Error);
@@ -170,7 +171,7 @@ public sealed class EndpointCommandTests : IDisposable
         _world.WithProfile();
 
         var result = await AddAsync(
-            "sample-local", _world.UserWithPassphrase.Types("Enter for none", () => key), origin: origin);
+            "sample-local", _world.UserWithPassphrase.TypesKey("sample-local", () => key), origin: origin);
 
         Assert.Equal((ExitCodes.Success, ""), (result.ExitCode, result.Error));
         Assert.Equal(key.Length > 0, _world.Read(payload => payload.Profiles[0].Bindings[0].Key is not null));
@@ -222,7 +223,7 @@ public sealed class EndpointCommandTests : IDisposable
         (string[] Args, PtyStep[] Steps, string Expected)[] commands =
         [
             (["endpoint", "add", "sample-gw", "--profile", "sample-dev", "--origin", Origin, "--format", "systemone", "--auth-header", "x-api-key"],
-                [_world.TypePassphrase(), _world.TypeSecret("Key for sample-gw", _world.NewSecret())], "Added endpoint sample-gw"),
+                [_world.TypePassphrase(), _world.TypeSecret(CommandWorld.KeyPrompt, _world.NewSecret())], "Added endpoint sample-gw"),
             (["endpoint", "list"], [_world.TypePassphrase()], Origin),
             (["endpoint", "rm", "sample-gw", "--profile", "sample-dev"],
                 [_world.TypePassphrase(), PtyStep.TypeText("[y/N] ", "y\n")], "Removed endpoint sample-gw"),

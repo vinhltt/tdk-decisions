@@ -41,6 +41,7 @@ internal sealed class UnixTerminal : IUserTerminal
         // Echo is off before the prompt appears, so nothing typed after the prompt can show up.
         using var editing = new OwnLineEditing(_device);
         using var line = new SecretLine(editing.Keys, MaxLineBytes);
+        var mask = new SecretMask(prompt, LibC.GetColumns(_device));
         Write(Encoding.UTF8.GetBytes(prompt));
 
         // Pinned, so that the garbage collector cannot leave a copy behind when it compacts the heap.
@@ -56,18 +57,16 @@ internal sealed class UnixTerminal : IUserTerminal
                     throw InputEnded();
                 }
 
-                // What follows the line end, as in a pasted text of several lines, is dropped with the buffer.
-                foreach (var typed in input.AsSpan(0, count))
+                var progress = Type(line, input.AsSpan(0, count));
+                Write(mask.ChangeTo(line.CharacterCount));
+                switch (progress)
                 {
-                    switch (line.Type(typed))
-                    {
-                        case LineProgress.Cancelled:
-                            throw InputEnded();
+                    case LineProgress.Cancelled:
+                        throw InputEnded();
 
-                        case LineProgress.Finished:
-                            Write("\n"u8);
-                            return line.ToSecret();
-                    }
+                    case LineProgress.Finished:
+                        Write("\n"u8);
+                        return line.ToSecret();
                 }
             }
         }
@@ -92,6 +91,21 @@ internal sealed class UnixTerminal : IUserTerminal
     }
 
     public void Dispose() => _device.Dispose();
+
+    /// <summary>What follows the line end, as in a pasted text of several lines, is dropped with the buffer.</summary>
+    private static LineProgress Type(SecretLine line, ReadOnlySpan<byte> input)
+    {
+        foreach (var typed in input)
+        {
+            var progress = line.Type(typed);
+            if (progress != LineProgress.Open)
+            {
+                return progress;
+            }
+        }
+
+        return LineProgress.Open;
+    }
 
     private byte[] ReadLineBytes()
     {

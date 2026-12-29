@@ -58,7 +58,7 @@ public sealed class ProcessProbeTests
         IReadOnlyList<ProcessAccess> found = [];
         await user.RunVaultCommandAsync(
             ["key", "compare", BrokerSandbox.Endpoint, "--profile", BrokerSandbox.Profile],
-            PtyStep.TypeFromScreen("(not shown while you type): ", _ =>
+            PtyStep.TypeFromScreen(BrokerSandbox.KeyPrompt, _ =>
             {
                 found = [.. ProcessProbe.RunningFrom(program).Select(process => ProcessProbe.Open(process, key))];
                 return "sample\n";

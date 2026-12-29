@@ -8,6 +8,8 @@ namespace Tdkd.Broker.Commands;
 /// <summary>Questions that several commands ask at the terminal.</summary>
 internal static class TerminalQuestions
 {
+    public const string KeyPrompt = "Key: ";
+
     /// <summary>Shows an explanation, broken between words.</summary>
     public static void WriteParagraph(this IUserTerminal terminal, string text)
     {
@@ -51,12 +53,14 @@ internal static class TerminalQuestions
     /// Asks for a provider key until it has a form that can be sent, so that a bad paste shows up here and not at the next
     /// unlock. The caller owns the buffer and zeroes it.
     /// </summary>
+    /// <param name="request">Says which key is meant. It stands in lines of its own, so that the prompt leaves room.</param>
     /// <returns>The key, or null when the user only pressed Enter and <paramref name="optional"/> is set.</returns>
-    public static byte[]? ReadKey(this IUserTerminal terminal, string prompt, bool optional = false)
+    public static byte[]? ReadKey(this IUserTerminal terminal, string request, bool optional = false)
     {
+        terminal.WriteParagraph(request);
         while (true)
         {
-            var typed = terminal.ReadSecret(prompt);
+            var typed = terminal.ReadSecret(KeyPrompt);
             if (typed.Length == 0 && optional)
             {
                 return null;
