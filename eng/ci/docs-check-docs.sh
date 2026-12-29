@@ -84,8 +84,8 @@ read_page() {
         language = $0
         gsub(/[ `]/, "", language)
         opened = FNR
-        if (language !~ /^(sh|powershell|json|text)$/) {
-          emit("broken", FNR, "a code block is marked \"" language "\" instead of sh, powershell, json or text")
+        if (language !~ /^(sh|powershell|json|text|mermaid)$/) {
+          emit("broken", FNR, "a code block is marked \"" language "\" instead of sh, powershell, json, text or mermaid")
           language = "text"
         }
       } else {
