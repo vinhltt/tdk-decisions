@@ -35,6 +35,7 @@ public sealed class EndpointCommandTests : IDisposable
 
         Assert.Equal((ExitCodes.Success, ""), (added.ExitCode, added.Error));
         Assert.Contains($"It is sent only to {Origin}. Press Enter if it needs none.", added.User.Prose);
+        Assert.Equal(OperatingSystem.IsWindows(), added.User.Prose.Contains("Nothing appears while you type", StringComparison.Ordinal));
         Assert.Contains($"with the key sk-sample-…{key.Value[^4..]}", added.Output);
         Assert.Contains("sample-gw is now the default provider of sample-dev", added.Output);
         Assert.Equal(
