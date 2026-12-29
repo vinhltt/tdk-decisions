@@ -502,6 +502,7 @@ public sealed class KeyCommandTests : IDisposable
         var nothing = await CompareAsync(() => "");
 
         Assert.Contains("Paste the key to compare with the one of openrouter.", same.User.Prose);
+        Assert.Equal(OperatingSystem.IsWindows(), same.User.Prose.Contains("Nothing appears while you type", StringComparison.Ordinal));
         Assert.Equal("The keys match.", same.Output.Trim());
         Assert.All([other, part, nothing], result => Assert.Equal("The keys do not match.", result.Output.Trim()));
         Assert.All([same, other, part, nothing], result => Assert.Equal((ExitCodes.Success, ""), (result.ExitCode, result.Error)));

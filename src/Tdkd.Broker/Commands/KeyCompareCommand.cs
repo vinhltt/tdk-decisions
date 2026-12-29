@@ -50,7 +50,7 @@ internal static class KeyCompareCommand
                 : $"The key of {binding.Name} is not in the vault. It comes from: {KeyText.SourceOf(binding.Key)}");
         }
 
-        vault.Terminal.WriteParagraph($"Paste the key to compare with the one of {binding.Name}.");
+        vault.Terminal.RequestKey($"Paste the key to compare with the one of {binding.Name}.");
         var typed = vault.Terminal.ReadSecret(TerminalQuestions.KeyPrompt);
         try
         {

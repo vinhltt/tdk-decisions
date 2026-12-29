@@ -50,6 +50,13 @@ internal static class TerminalQuestions
     }
 
     /// <summary>
+    /// Says which key the next prompt wants. Where the prompt shows nothing at all, it says that too, because otherwise a user
+    /// pastes the key once more, and the doubled key looks right in every list.
+    /// </summary>
+    public static void RequestKey(this IUserTerminal terminal, string request) => terminal.WriteParagraph(
+        OperatingSystem.IsWindows() ? $"{request} Nothing appears while you type or paste." : request);
+
+    /// <summary>
     /// Asks for a provider key until it has a form that can be sent, so that a bad paste shows up here and not at the next
     /// unlock. The caller owns the buffer and zeroes it.
     /// </summary>
@@ -57,7 +64,7 @@ internal static class TerminalQuestions
     /// <returns>The key, or null when the user only pressed Enter and <paramref name="optional"/> is set.</returns>
     public static byte[]? ReadKey(this IUserTerminal terminal, string request, bool optional = false)
     {
-        terminal.WriteParagraph(request);
+        terminal.RequestKey(request);
         while (true)
         {
             var typed = terminal.ReadSecret(KeyPrompt);
@@ -75,7 +82,8 @@ internal static class TerminalQuestions
             catch (FormatException exception)
             {
                 CryptographicOperations.ZeroMemory(typed);
-                terminal.WriteParagraph($"{exception.Message}. Paste only the key itself, or press Ctrl-C to stop.");
+                var otherwise = optional ? "press Enter for none, or press Ctrl-C to stop" : "or press Ctrl-C to stop";
+                terminal.WriteParagraph($"{exception.Message}. Paste only the key itself, {otherwise}.");
             }
         }
     }

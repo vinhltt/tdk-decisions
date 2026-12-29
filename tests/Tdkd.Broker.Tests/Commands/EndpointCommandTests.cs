@@ -121,6 +121,19 @@ public sealed class EndpointCommandTests : IDisposable
         Assert.EndsWith("systemone  no", list.Output.Trim());
     }
 
+    [Fact]
+    public async Task After_a_bad_paste_the_prompt_still_takes_no_key()
+    {
+        _world.WithProfile();
+        var user = _world.UserWithPassphrase.TypesKey("sample-gw", () => "sample key").Types(CommandWorld.KeyPrompt, () => "");
+
+        var result = await AddAsync("sample-gw", user);
+
+        Assert.Equal(ExitCodes.Success, result.ExitCode);
+        Assert.Contains("press Enter for none", user.Prose);
+        Assert.Contains("without a key", result.Output);
+    }
+
     [Theory]
     [InlineData("http://127.0.0.1:8080")]
     [InlineData("http://[::1]:8080")]
