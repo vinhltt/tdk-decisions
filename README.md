@@ -7,6 +7,26 @@ A decision model does not write text. It answers one typed question, such as "is
 - `tdkd` is the client. Agents run it, and you can too. It never holds a key.
 - `tdkd-broker` is the broker. Only you run it. It keeps your provider keys in an encrypted vault, adds the right key to each request and sends the request to the provider.
 
+```mermaid
+%%{init: {"flowchart": {"rankSpacing": 30, "nodeSpacing": 60}}}%%
+flowchart TB
+  agent(["AI agent"])
+  you(["You"])
+  client["<b>tdkd</b><br/>client, holds no key"]
+  vault[("Vault<br/>encrypted keys")]
+  broker["<b>tdkd-broker</b><br/>adds the key to each request"]
+  provider["Provider"]
+
+  agent -->|"runs"| client
+  agent -. "sees only encrypted data" .-x vault
+  client -->|"question, cannot ask for the key"| broker
+  broker -->|"answer"| client
+  vault -->|"unlock"| broker
+  you -->|"passphrase"| broker
+  broker -->|"question + key"| provider
+  provider -->|"answer"| broker
+```
+
 Agents can use a key while the broker is unlocked, within the limits you set, but the broker never hands it to them. How far that protection goes depends on how you run the broker, and it has limits you should know. Read [the threat model](docs/threat-model.md) before you store a key that matters.
 
 ## What works where
