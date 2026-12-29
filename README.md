@@ -8,11 +8,10 @@ A decision model does not write text. It answers one typed question, such as "is
 - `tdkd-broker` is the broker. Only you run it. It keeps your provider keys in an encrypted vault, adds the right key to each request and sends the request to the provider.
 
 ```mermaid
-flowchart LR
-  you(["You"])
+flowchart TB
   agent(["AI agent"])
   client["<b>tdkd</b><br/>client, holds no key"]
-  provider["Provider"]
+  you(["You"])
 
   subgraph protected["Default setup: you unlock it"]
     vault[("Vault<br/>encrypted keys")]
@@ -20,12 +19,14 @@ flowchart LR
     vault -->|"unlock"| broker
   end
 
-  you -->|"passphrase"| broker
+  provider["Provider"]
+
   agent -->|"runs"| client
   client -->|"question, cannot ask for the key"| broker
   broker -->|"answer"| client
   broker -->|"question + key"| provider
   provider -->|"answer"| broker
+  you -->|"passphrase"| broker
   agent -. "sees only encrypted data" .-x vault
 ```
 
