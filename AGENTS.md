@@ -46,10 +46,13 @@ Releases ship through GitHub Releases with an install script and a signed `SHA25
 
 ## CI and releases
 
-- `ci.yml` runs on every pull request and on `main`. It calls `ci-platform.yml` once for each Linux and Windows platform
-  and `ci-macos.yml` once for each macOS architecture, on a native runner, so a missing runner holds back only its own
-  platform. macOS does everything in one job, because its runners are scarce. The jobs only call scripts in `eng/ci/`. No
-  job of it may read a secret, because the code of a pull request runs there.
+- `ci.yml` runs on every pull request and on `main`. It calls `ci-platform.yml` for Linux x64 and for Windows x64, and
+  `ci-macos.yml` for macOS arm64, on native runners, so a missing runner holds back only its own platform. macOS does
+  everything in one job, because its runners are scarce. The jobs only call scripts in `eng/ci/`. No job of it may read a
+  secret, because the code of a pull request runs there.
+- Linux arm64 and macOS x64 are released but are not in `ci.yml`, so nothing runs their unit tests and security tests.
+  `live-providers.yml` builds them on `main`, and `release.yml` runs the end-to-end tests on them. One that fails stops the
+  whole release, and a pushed tag cannot be taken back, so do a dry run of the release before the tag.
 - `live-providers.yml` and `release.yml` read secrets. They never get a pull request trigger.
 - Pin every action to a commit SHA. A test that means nothing on one system skips itself there and says why. In the security
   jobs a skipped test is a failure; a test for Linux alone also has the trait `OnlyOn=Linux`, which leaves it out on macOS.

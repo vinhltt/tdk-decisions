@@ -42,7 +42,7 @@ Everything below describes Linux, and the sections about [macOS](#macos) and [Wi
 
 ## What L1 stops, and what it does not
 
-Another program under your account cannot read the memory of the broker, attach a debugger to it, read its environment or make it write a crash dump with the keys. This is tested on Linux x64 and arm64, each time next to a broker without the protection, where the same attempts find the key.
+Another program under your account cannot read the memory of the broker, attach a debugger to it, read its environment or make it write a crash dump with the keys. This is tested on Linux x64, each time next to a broker without the protection, where the same attempts find the key. On arm64 it was [tested until December 2026](#how-these-statements-are-checked).
 
 A program under your account that wants your key still has ways, and L1 does not close them:
 
@@ -80,7 +80,7 @@ We tried this with one version of WSL 2: with interop on, a user without any rig
 
 ## macOS
 
-Another program under your account cannot attach a debugger to the broker, find a key in its environment, or make it write a crash dump. Variables such as `DYLD_INSERT_LIBRARIES` load no library into `tdkd-broker` or `tdkd`, because the signature of the programs forbids it. This is tested with the published programs on macOS 26, on x64 and arm64, each time next to a program without the protection, where the same attempts succeed.
+Another program under your account cannot attach a debugger to the broker, find a key in its environment, or make it write a crash dump. Variables such as `DYLD_INSERT_LIBRARIES` load no library into `tdkd-broker` or `tdkd`, because the signature of the programs forbids it. This is tested with the published programs on macOS 26, on arm64, each time next to a program without the protection, where the same attempts succeed. On x64 it was [tested until December 2026](#how-these-statements-are-checked).
 
 That is still no boundary against a program that targets the broker, and `tdkd status` always says so. All the ways that L1 leaves open on Linux are open here too, and this one comes on top:
 
@@ -175,7 +175,9 @@ An agent reads what `tdkd doctor` prints about `config.json`. So it never prints
 
 ## How these statements are checked
 
-The tests below run on every change, on Linux x64 and arm64, most of them also on macOS x64 and arm64, and those for Windows on Windows Server 2025. The end-to-end tests attack the published programs.
+The tests below run on every change, on Linux x64, most of them also on macOS arm64, and those for Windows on Windows Server 2025. The end-to-end tests attack the published programs.
+
+Linux arm64 and macOS x64 are tested less, because few people use them. Until December 2026 every change was tested there as well. Since then, their end-to-end tests run only for a release, without those that need a second user, an installed service or a broker without its protections.
 
 | Statement | Tests |
 |---|---|

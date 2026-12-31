@@ -37,6 +37,8 @@ Agents can use a key while the broker is unlocked, within the limits you set, bu
 | macOS x64 and arm64 | Everything, but no helper program can supply a key. A broker that you unlock yourself is [protected less than on Linux](docs/threat-model.md#macos); the [broker service](docs/provision-l2.md) does not have that weakness. |
 | Windows x64 | Everything, except that keys come only from the vault. Without the broker service, the protection is [weaker than on Linux](docs/threat-model.md#windows). |
 
+Linux arm64 and macOS x64 are [tested less](docs/threat-model.md#how-these-statements-are-checked) than the others.
+
 ## Install
 
 On Linux and macOS:

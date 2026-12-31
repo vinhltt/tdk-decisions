@@ -144,8 +144,8 @@ If macOS refuses to delete the account, allow your terminal under System Setting
 - **On macOS, and on Linux without systemd credentials**, what opens the vault is a plain file that only the service and an administrator can read. A copy of the disk opens the vault. On a Mac, turn on FileVault.
 - **Every profile in the vault is always unlocked.** Put only those keys into it that agents may use at any time, and set a [budget](budget-and-audit.md).
 - **On macOS, every user of the machine can restart or freeze the service.** They cannot read a key, get a used budget back or switch the service off. If `tdkd` says that the service does not answer, run `sudo /opt/tdkd/bin/tdkd-broker service install`, which starts it again. [The threat model](threat-model.md#macos) says more.
-- **Tested on Linux** with Ubuntu 24.04 and systemd 255, on x64 and arm64, with a stand-in for the provider. Other distributions and other versions of systemd have not been tested.
-- **Tested on macOS 26**, on x64 and arm64, with a stand-in for the provider. We have not tested whether the service comes back after the computer restarts, nor a Mac where System Integrity Protection is on.
+- **Tested on Linux** with Ubuntu 24.04 and systemd 255, on x64, and until December 2026 also on arm64, with a stand-in for the provider. Other distributions and other versions of systemd have not been tested.
+- **Tested on macOS 26**, on arm64, and until December 2026 also on x64, with a stand-in for the provider. We have not tested whether the service comes back after the computer restarts, nor a Mac where System Integrity Protection is on.
 
 ## Windows
 
