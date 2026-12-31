@@ -1,7 +1,7 @@
 name: ci-macos
 
 # Builds one macOS platform and tests the built programs on it, all in one job: these machines are scarce, so every further job
-# may wait for a long time. ci.yml calls it once for each architecture. It reads no secret; see ci.yml.
+# may wait for a long time. ci.yml calls it. It reads no secret; see ci.yml.
 on:
   workflow_call:
     inputs:
