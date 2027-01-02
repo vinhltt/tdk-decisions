@@ -26,9 +26,18 @@ tdkd-broker profile add sample-dev
 tdkd-broker key add --profile sample-dev --provider openrouter
 ```
 
-The key is typed or pasted at a prompt that does not show it. It is never an argument, because arguments end up in the shell history and other programs can read them.
+The key is typed or pasted at a prompt that [does not show it](#what-you-see-while-you-type). It is never an argument, because arguments end up in the shell history and other programs can read them.
 
 The first profile becomes the default profile, and the first provider of a profile becomes the default provider of that profile. [Profiles](profiles.md) explains how to change both. [Providers](providers.md) lists the names for `--provider`.
+
+## What you see while you type
+
+No prompt for a passphrase, a recovery key or a provider key shows what you type. What you see instead depends on the system:
+
+- **Linux and macOS:** one `*` for each character, and one less when you erase one. The stars stop at the end of the line. A longer text is still read as a whole, so the first keys that erase something in it may change nothing on the screen.
+- **Windows:** nothing at all. Type or paste the text and press Enter.
+
+The stars tell whoever sees your screen how long the text is; the [threat model](threat-model.md#what-l1-stops-and-what-it-does-not) says what that is worth.
 
 ## Unlock
 

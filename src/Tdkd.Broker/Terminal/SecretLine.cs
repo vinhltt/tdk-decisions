@@ -13,7 +13,7 @@ internal enum LineProgress
     Cancelled,
 }
 
-/// <summary>A line that is typed without being shown, edited with the keys of the user's terminal.</summary>
+/// <summary>A line whose text is never shown, edited with the keys of the user's terminal.</summary>
 /// <remarks>
 /// The terminal could assemble the line itself, but it keeps only the start of a long one. On macOS it drops everything
 /// after 1024 bytes, the line end included, and then the line never ends.
@@ -29,6 +29,21 @@ internal sealed class SecretLine(LineKeys keys, int maxBytes) : IDisposable
 
     private bool _isTooLong;
     private bool _isNextLiteral;
+
+    /// <summary>How many characters the line has. One beyond ASCII has several bytes and counts once.</summary>
+    public int CharacterCount
+    {
+        get
+        {
+            var count = 0;
+            foreach (var value in _line.AsSpan(0, _length))
+            {
+                count += IsContinuation(value) ? 0 : 1;
+            }
+
+            return count;
+        }
+    }
 
     public LineProgress Type(byte typed)
     {
@@ -114,12 +129,15 @@ internal sealed class SecretLine(LineKeys keys, int maxBytes) : IDisposable
     private int StartOfLastCharacter()
     {
         var start = _length;
-        while (start > _fixed && (_line[--start] & 0xC0) == 0x80)
+        while (start > _fixed && IsContinuation(_line[--start]))
         {
         }
 
         return start;
     }
+
+    /// <summary>Whether a byte of UTF-8 goes on with a character that started before it.</summary>
+    private static bool IsContinuation(byte value) => (value & 0xC0) == 0x80;
 
     /// <summary>Erases the last word and what follows it.</summary>
     private void EraseWord()

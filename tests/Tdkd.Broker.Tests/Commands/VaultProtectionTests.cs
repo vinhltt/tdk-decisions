@@ -135,7 +135,7 @@ public sealed class VaultProtectionTests : IDisposable
     {
         _world.WithProfile(CommandWorld.Provider("openrouter", _world.NewSecret()));
         var key = _world.NewSecret();
-        var user = _world.UserWithPassphrase.Types("Key for openai", () =>
+        var user = _world.UserWithPassphrase.TypesKey("openai", () =>
         {
             using var other = _world.Store.Open(_world.Passphrase.Bytes);
             other.Payload.Profiles.Add(new VaultProfile { Name = "sample-other" });

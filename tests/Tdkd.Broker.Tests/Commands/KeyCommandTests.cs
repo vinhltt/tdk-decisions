@@ -25,8 +25,8 @@ public sealed class KeyCommandTests : IDisposable
         _world.WithProfile();
         var key = _world.NewSecret();
 
-        var first = await AddAsync("openrouter", _world.UserWithPassphrase.Types("Key for openrouter", key));
-        var second = await AddAsync("OpenAI", _world.UserWithPassphrase.Types("Key for openai", _world.NewSecret()));
+        var first = await AddAsync("openrouter", _world.UserWithPassphrase.TypesKey("openrouter", key));
+        var second = await AddAsync("OpenAI", _world.UserWithPassphrase.TypesKey("openai", _world.NewSecret()));
         var list = await _world.RunAsync(_world.UserWithPassphrase, "key", "list");
 
         var hint = $"sk-sample-…{key.Value[^4..]}";
@@ -52,11 +52,11 @@ public sealed class KeyCommandTests : IDisposable
         _world.WithProfile();
         var key = _world.NewSecret();
         var user = _world.UserWithPassphrase
-            .Types("Key for openrouter", () => "")
-            .Types("Key for openrouter", () => "sample key")
-            .Types("Key for openrouter", () => "sk-sämple")
-            .Types("Key for openrouter", () => new string('a', 4097))
-            .Types("Key for openrouter", key);
+            .TypesKey("openrouter", () => "")
+            .Types(CommandWorld.KeyPrompt, () => "sample key")
+            .Types(CommandWorld.KeyPrompt, () => "sk-sämple")
+            .Types(CommandWorld.KeyPrompt, () => new string('a', 4097))
+            .Types(CommandWorld.KeyPrompt, key);
 
         var result = await AddAsync("openrouter", user);
 
@@ -76,7 +76,7 @@ public sealed class KeyCommandTests : IDisposable
 
         var declined = await AddAsync("openrouter", _world.UserWithPassphrase.Answers("already has a key", "n"));
         var replaced = await AddAsync(
-            "openrouter", _world.UserWithPassphrase.Answers("already has a key", "y").Types("Key for openrouter", key));
+            "openrouter", _world.UserWithPassphrase.Answers("already has a key", "y").TypesKey("openrouter", key));
 
         Assert.Equal((ExitCodes.InvalidUsage, ExitCodes.Success), (declined.ExitCode, replaced.ExitCode));
         _world.Read(payload =>
@@ -95,7 +95,7 @@ public sealed class KeyCommandTests : IDisposable
         _world.WithProfile(CommandWorld.Endpoint("sample-gw", key: null));
         var key = _world.NewSecret();
 
-        var result = await AddAsync("sample-gw", _world.UserWithPassphrase.Types("Key for sample-gw", key));
+        var result = await AddAsync("sample-gw", _world.UserWithPassphrase.TypesKey("sample-gw", key));
 
         Assert.Equal(ExitCodes.Success, result.ExitCode);
         _world.Read(payload =>
@@ -117,7 +117,7 @@ public sealed class KeyCommandTests : IDisposable
         var declined = await AddAsync("sample-local", _world.UserWithPassphrase.Answers(HttpQuestion, ""));
         var keptEmpty = _world.Read(payload => payload.Profiles[0].Bindings[0].Key is null);
         var added = await AddAsync(
-            "sample-local", _world.UserWithPassphrase.Answers(HttpQuestion, "y").Types("Key for sample-local", key));
+            "sample-local", _world.UserWithPassphrase.Answers(HttpQuestion, "y").TypesKey("sample-local", key));
 
         Assert.Equal((ExitCodes.InvalidUsage, true), (declined.ExitCode, keptEmpty));
         Assert.Equal(ExitCodes.Success, added.ExitCode);
@@ -172,14 +172,14 @@ public sealed class KeyCommandTests : IDisposable
         var typed = await AddAsync(
             "cloudflare",
             _world.UserWithPassphrase.Answers("Account id for cloudflare", "sample/../id").Answers("Account id", " 0123abcd ")
-                .Types("Key for cloudflare", _world.NewSecret()));
+                .TypesKey("cloudflare", _world.NewSecret()));
         var afterTyped = AccountId();
         var kept = await AddAsync(
-            "cloudflare", _world.UserWithPassphrase.Answers("already has a key", "y").Types("Key for cloudflare", _world.NewSecret()));
+            "cloudflare", _world.UserWithPassphrase.Answers("already has a key", "y").TypesKey("cloudflare", _world.NewSecret()));
         var afterKept = AccountId();
         var given = await AddAsync(
             "cloudflare",
-            _world.UserWithPassphrase.Answers("already has a key", "y").Types("Key for cloudflare", _world.NewSecret()),
+            _world.UserWithPassphrase.Answers("already has a key", "y").TypesKey("cloudflare", _world.NewSecret()),
             "--account-id", "4567cdef");
 
         Assert.All([typed, kept, given], result => Assert.Equal(ExitCodes.Success, result.ExitCode));
@@ -501,13 +501,15 @@ public sealed class KeyCommandTests : IDisposable
         var part = await CompareAsync(() => key.Value[..^1]);
         var nothing = await CompareAsync(() => "");
 
+        Assert.Contains("Paste the key to compare with the one of openrouter.", same.User.Prose);
+        Assert.Equal(OperatingSystem.IsWindows(), same.User.Prose.Contains("Nothing appears while you type", StringComparison.Ordinal));
         Assert.Equal("The keys match.", same.Output.Trim());
         Assert.All([other, part, nothing], result => Assert.Equal("The keys do not match.", result.Output.Trim()));
         Assert.All([same, other, part, nothing], result => Assert.Equal((ExitCodes.Success, ""), (result.ExitCode, result.Error)));
         Assert.Equal(before, File.ReadAllBytes(_world.VaultFile));
 
         Task<CommandResult> CompareAsync(Func<string> typed) => _world.RunAsync(
-            _world.UserWithPassphrase.Types("Key to compare", typed), "key", "compare", "openrouter", "--profile", "sample-dev");
+            _world.UserWithPassphrase.Types(CommandWorld.KeyPrompt, typed), "key", "compare", "openrouter", "--profile", "sample-dev");
     }
 
     [Fact]
@@ -533,14 +535,14 @@ public sealed class KeyCommandTests : IDisposable
         (string[] Args, PtyStep[] Steps, string Expected)[] commands =
         [
             (["key", "add", "--profile", "sample-dev", "--provider", "openrouter"],
-                [_world.TypePassphrase(), _world.TypeSecret("Key for openrouter", key)], "Saved the key of openrouter"),
+                [_world.TypePassphrase(), _world.TypeSecret(CommandWorld.KeyPrompt, key)], "Saved the key of openrouter"),
             (["key", "add", "--profile", "sample-dev", "--provider", "openai", "--source", "env", "--key-env", "SAMPLE_KEY"],
                 [_world.TypePassphrase()], "from the variable SAMPLE_KEY"),
             (["key", "add", "--profile", "sample-dev", "--provider", "gemini", "--source", "exec", "--", "/bin/sh", "-c", "sample"],
                 [_world.TypePassphrase(), PtyStep.TypeText("[y/N] ", "y\n")], "now gets its key from /"),
             (["key", "list"], [_world.TypePassphrase()], $"sk-sample-…{key.Value[^4..]}"),
             (["key", "compare", "openrouter", "--profile", "sample-dev"],
-                [_world.TypePassphrase(), _world.TypeSecret("Key to compare", key)], "The keys match."),
+                [_world.TypePassphrase(), _world.TypeSecret(CommandWorld.KeyPrompt, key)], "The keys match."),
             (["key", "rm", "openrouter", "--profile", "sample-dev"],
                 [_world.TypePassphrase(), PtyStep.TypeText("[y/N] ", "y\n")], "Removed the key of openrouter"),
         ];

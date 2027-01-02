@@ -54,7 +54,7 @@ public class ModelListTests
             string[] account = name == ProviderNames.Cloudflare ? ["--account-id", "sample-account"] : [];
             await user.RunVaultCommandAsync(
                 ["key", "add", "--profile", BrokerSandbox.Profile, "--provider", name, .. account],
-                PtyStep.TypeFile("(not shown while you type): ", user.FileWith(SentinelKey.Create())));
+                PtyStep.TypeFile(BrokerSandbox.KeyPrompt, user.FileWith(SentinelKey.Create())));
         }
         else
         {

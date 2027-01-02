@@ -29,7 +29,7 @@ internal sealed class LiveKey
         .. _accountIdFile is null
             ? Array.Empty<PtyStep>()
             : [PtyStep.TypeText("(not a secret; its dashboard shows it): ", File.ReadAllText(_accountIdFile).Trim() + "\n")],
-        PtyStep.TypeFile("(not shown while you type): ", _keyFile),
+        PtyStep.TypeFile(BrokerSandbox.KeyPrompt, _keyFile),
     ];
 
     /// <summary>Skips the current test while the key of the provider is missing.</summary>

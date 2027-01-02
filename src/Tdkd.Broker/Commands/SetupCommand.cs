@@ -101,7 +101,8 @@ internal static class SetupCommand
                 + "every copy of the vault.");
             NewPassphrase.ConfirmSaved(
                 terminal,
-                $"Type its last {ConfirmedCharacters} characters to confirm that you saved it: ",
+                $"Type its last {ConfirmedCharacters} characters to confirm that you saved it.",
+                $"Last {ConfirmedCharacters} characters: ",
                 "Those are not the last characters of the recovery key above.",
                 typed => Ascii.EqualsIgnoreCase(typed, recoveryKey.AsSpan(^ConfirmedCharacters..)));
         }

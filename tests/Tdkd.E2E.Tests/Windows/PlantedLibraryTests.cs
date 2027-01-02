@@ -111,7 +111,7 @@ public sealed class PlantedLibraryTests : IDisposable
         IReadOnlyList<string> loaded = [];
         await user.RunVaultCommandAsync(
             ["key", "compare", BrokerSandbox.Endpoint, "--profile", BrokerSandbox.Profile],
-            PtyStep.TypeFromScreen("(not shown while you type): ", _ =>
+            PtyStep.TypeFromScreen(BrokerSandbox.KeyPrompt, _ =>
             {
                 loaded = FindLoaded(program);
                 return "sample\n";

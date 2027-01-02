@@ -6,11 +6,11 @@ namespace Tdkd.Broker.Tests.Commands;
 public sealed class SetupCommandTests : IDisposable
 {
     private const string Generate = "Generate a strong passphrase";
-    private const string Confirm = "Type the passphrase to confirm";
+    private const string Confirm = "Passphrase: ";
     private const string Choose = "New passphrase: ";
     private const string Repeat = "Type it again: ";
     private const string Recovery = "Create a recovery key?";
-    private const string ConfirmRecovery = "Type its last 6 characters";
+    private const string ConfirmRecovery = "Last 6 characters: ";
 
     private readonly CommandWorld _world = new();
 
@@ -27,6 +27,8 @@ public sealed class SetupCommandTests : IDisposable
 
         Assert.Equal((ExitCodes.Success, ""), (result.ExitCode, result.Error));
         Assert.Equal(2, user.ShownSecrets.Count);
+        Assert.Contains("Type the passphrase to confirm that you saved it.", user.Prose);
+        Assert.Contains("Type its last 6 characters to confirm that you saved it.", user.Prose);
         Assert.DoesNotContain(user.ShownSecrets, secret => result.Everything.Contains(secret, StringComparison.Ordinal));
         Assert.Contains("tdkd-broker profile add", result.Output);
         Assert.True(_world.Opens(user.ShownSecrets[0]));

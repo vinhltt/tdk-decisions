@@ -99,7 +99,7 @@ internal sealed class ServiceMachine : IAsyncDisposable
 
     public Task<PtyResult> ProvisionAsync(SentinelKey key) => RequireBrokerAsync(
         ["provision", "--profile", Profile, "--provider", "openrouter"],
-        PtyStep.TypeFile("Key for openrouter (not shown while you type): ", FileWith(key)));
+        PtyStep.TypeFile(BrokerSandbox.KeyPrompt, FileWith(key)));
 
     private async Task<SentinelKey> AddEndpointAsync(string origin, string? certificateAuthority)
     {
@@ -116,7 +116,7 @@ internal sealed class ServiceMachine : IAsyncDisposable
                 "endpoint", "add", Endpoint, "--profile", Profile, "--origin", origin, "--format", "systemone",
                 "--auth-header", "x-api-key", "--service", .. trust,
             ],
-            [PtyStep.TypeFile("Enter for none): ", FileWith(key)), .. BrokerSandbox.AgreeToHttp(origin)]);
+            [PtyStep.TypeFile(BrokerSandbox.KeyPrompt, FileWith(key)), .. BrokerSandbox.AgreeToHttp(origin)]);
         return key;
     }
 

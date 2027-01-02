@@ -39,7 +39,7 @@ public class ProviderRouteTests
             string[] account = provider == ProviderNames.Cloudflare ? ["--account-id", "sample-account"] : [];
             await user.RunVaultCommandAsync(
                 ["key", "add", "--profile", BrokerSandbox.Profile, "--provider", provider, .. account],
-                PtyStep.TypeFile("(not shown while you type): ", user.FileWith(SentinelKey.Create())));
+                PtyStep.TypeFile(BrokerSandbox.KeyPrompt, user.FileWith(SentinelKey.Create())));
             await user.RunVaultCommandAsync(
                 ["budget", "set", "--profile", BrokerSandbox.Profile, "--provider", provider, "--requests-per-day", "0"]);
         }

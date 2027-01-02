@@ -4,9 +4,13 @@ namespace Tdkd.Broker.Terminal;
 internal interface ISecretPrompt
 {
     /// <summary>
-    /// Shows <paramref name="prompt"/> and reads one line without echoing it. Returns the bytes before the line end in a new
+    /// Shows <paramref name="prompt"/> and reads one line without showing its text. Returns the bytes before the line end in a new
     /// buffer, which is empty when the user only pressed Enter. The caller owns the buffer and zeroes it.
     /// </summary>
+    /// <remarks>
+    /// On Linux and macOS, one <c>*</c> appears for each character, as far as the line has room. On Windows nothing appears. So
+    /// keep the prompt short, and write an explanation in a line of its own before it.
+    /// </remarks>
     /// <exception cref="OperationCanceledException">The user ended the input without a line.</exception>
     /// <exception cref="SecretTooLongException">The line does not fit; nothing of it is returned.</exception>
     byte[] ReadSecret(string prompt);

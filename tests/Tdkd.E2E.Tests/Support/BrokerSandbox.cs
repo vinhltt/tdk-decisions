@@ -29,6 +29,7 @@ internal sealed class BrokerSandbox : IAsyncDisposable
     public const string Profile = "sample-dev";
     public const string Endpoint = "sample-gw";
     public const string VaultPrompt = "Vault passphrase: ";
+    public const string KeyPrompt = "Key: ";
 
     private static readonly string[] OutsideSettings =
     [
@@ -162,10 +163,10 @@ internal sealed class BrokerSandbox : IAsyncDisposable
             [
                 PtyStep.TypeText("Generate a strong passphrase for you? [Y/n] ", "\n"),
                 PtyStep.TypeFromScreen(
-                    "Type the passphrase to confirm that you saved it: ", screen => ShownAfter(screen, "Your passphrase:") + "\n"),
+                    "Passphrase: ", screen => ShownAfter(screen, "Your passphrase:") + "\n"),
                 PtyStep.TypeText("Create a recovery key? [Y/n] ", "\n"),
                 PtyStep.TypeFromScreen(
-                    "characters to confirm that you saved it: ",
+                    "Last 6 characters: ",
                     screen => ShownAfter(screen, "Your recovery key:")[^6..] + "\n"),
             ],
         });
@@ -211,7 +212,7 @@ internal sealed class BrokerSandbox : IAsyncDisposable
                 "endpoint", "add", name, "--profile", profile, "--origin", origin, "--format", format,
                 "--auth-header", header, .. trust,
             ],
-            [PtyStep.TypeFile("Enter for none): ", FileWith(key)), .. AgreeToHttp(origin)]);
+            [PtyStep.TypeFile(BrokerSandbox.KeyPrompt, FileWith(key)), .. AgreeToHttp(origin)]);
         return key;
     }
 

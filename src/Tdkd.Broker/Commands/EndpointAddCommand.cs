@@ -216,7 +216,7 @@ internal static class EndpointAddCommand
 
         var binding = new VaultBinding { Name = name, Endpoint = endpoint };
         var typed = vault.Terminal.ReadKey(
-            $"Key for {name}, sent only to {endpoint.Origin} (not shown while you type; Enter for none): ", optional: true);
+            $"Paste the key for {name}. It is sent only to {endpoint.Origin}. Press Enter if it needs none.", optional: true);
         try
         {
             if (typed is not null)

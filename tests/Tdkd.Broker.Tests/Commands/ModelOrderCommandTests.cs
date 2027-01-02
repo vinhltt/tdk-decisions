@@ -237,9 +237,9 @@ public sealed class ModelOrderCommandTests : IDisposable
         _world.Service.Installed();
         _world.WriteConfig(OwnList);
         await RunAsync(new UserAtTerminal(), "profile add sample-dev");
-        await RunAsync(new UserAtTerminal().Types("Key for openrouter", _world.NewSecret()), "key add --profile sample-dev --provider openrouter");
+        await RunAsync(new UserAtTerminal().TypesKey("openrouter", _world.NewSecret()), "key add --profile sample-dev --provider openrouter");
         await RunAsync(
-            new UserAtTerminal().Types("Key for sample-gw", _world.NewSecret()),
+            new UserAtTerminal().TypesKey("sample-gw", _world.NewSecret()),
             "endpoint add sample-gw --profile sample-dev --origin https://sample.example --format systemone --auth-header x-api-key");
 
         await RunAsync(new UserAtTerminal().Answers("Remove the key", "y"), "key rm openrouter --profile sample-dev");

@@ -92,6 +92,32 @@ public class PassphraseTests
         user.AssertNothingLeaked(key, user.Passphrase, passphrase);
     }
 
+    /// <summary>The published program calls another C library than the one that runs the other tests, at least on Linux.</summary>
+    [Fact]
+    public async Task What_stands_for_a_passphrase_stays_in_the_line_of_its_prompt()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The prompt of Windows shows nothing");
+        const string prompt = "New passphrase: ";
+        const int columns = 30;
+        var stars = new string('*', columns - 1 - prompt.Length);
+        await using var user = new BrokerSandbox(neverUnlocks: true);
+
+        var result = await PtyHarness.RunAsync(new PtyCommand("/bin/sh", ["-c", $"stty cols {columns}; exec '{user.Broker}' setup"])
+        {
+            Environment = user.Environment,
+            Steps =
+            [
+                PtyStep.TypeText("[Y/n] ", "n\n"),
+                PtyStep.TypeText(prompt, new string('a', columns)),
+                PtyStep.TypeText(stars, "\n"),
+                PtyStep.TypeText(prompt, "\u0004"), // it was too easy to guess, so the prompt comes again
+            ],
+        });
+
+        Assert.Equal(ExitCodes.InvalidUsage, result.ExitCode);
+        Assert.Contains($"{prompt}{stars}\r\n", result.Screen);
+    }
+
     private static Task<PtyResult> OpenAsync(BrokerSandbox user, string passphraseFile) =>
         user.RunBrokerAsync(["profile", "list"], [PtyStep.TypeFile(BrokerSandbox.VaultPrompt, passphraseFile)]);
 
